@@ -1,0 +1,1666 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leitor de Texto Avançado - Peppe Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --card: #ffffff;
+            --card-dark: #1a1a2e;
+            --text: #2c3e50;
+            --text-dark: #ecf0f1;
+            --muted: #7f8c8d;
+            --muted-dark: #95a5a6;
+            --accent: #3498db;
+            --accent-hover: #2980b9;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --border: #e1e8ed;
+            --border-dark: #34495e;
+            --shadow: 0 10px 25px rgba(0,0,0,0.1);
+            --shadow-dark: 0 10px 25px rgba(0,0,0,0.3);
+        }
+
+        [data-theme="dark"] {
+            --bg: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            --card: var(--card-dark);
+            --text: var(--text-dark);
+            --muted: var(--muted-dark);
+            --border: var(--border-dark);
+            --shadow: var(--shadow-dark);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+            transition: all 0.3s ease;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            background: var(--card);
+            padding: 1.5rem;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            background: linear-gradient(45deg, var(--accent), #9b59b6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 1.5rem;
+            align-items: start;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        .text-area {
+            min-height: 400px;
+            position: relative;
+        }
+
+        .text-input {
+            width: 100%;
+            min-height: 350px;
+            border: 2px dashed var(--border);
+            border-radius: 10px;
+            padding: 1rem;
+            font-size: 1rem;
+            line-height: 1.6;
+            resize: vertical;
+            background: transparent;
+            color: var(--text);
+            font-family: inherit;
+            transition: border-color 0.3s ease;
+        }
+
+        .text-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            border-style: solid;
+        }
+
+        .text-input.has-content {
+            border-style: solid;
+            border-color: var(--success);
+        }
+
+        .file-upload {
+            margin-bottom: 1rem;
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            display: inline-block;
+            cursor: pointer;
+            background: var(--accent);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            transition: background-color 0.3s ease;
+        }
+
+        .file-input-wrapper:hover {
+            background: var(--accent-hover);
+        }
+
+        .file-input {
+            position: absolute;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .controls-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .control-group {
+            background: var(--card);
+            padding: 1rem;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+        }
+
+        .control-group h3 {
+            margin-bottom: 1rem;
+            color: var(--text);
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .control-row {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .control-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .control-row label {
+            flex: 1;
+            font-weight: 500;
+            color: var(--muted);
+        }
+
+        .slider {
+            flex: 2;
+            -webkit-appearance: none;
+            appearance: none;
+            height: 6px;
+            border-radius: 3px;
+            background: var(--border);
+            outline: none;
+            transition: background 0.3s ease;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--accent);
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .slider::-webkit-slider-thumb:hover {
+            background: var(--accent-hover);
+        }
+
+        .slider::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--accent);
+            cursor: pointer;
+            border: none;
+        }
+
+        .value-display {
+            min-width: 60px;
+            text-align: right;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--card);
+            color: var(--text);
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #219a52;
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: var(--muted);
+            color: white;
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--text);
+            border: 2px solid var(--border);
+        }
+
+        .btn-outline:hover {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        .playback-controls {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--border);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), #9b59b6);
+            width: 0%;
+            transition: width 0.1s ease;
+        }
+
+        .word-highlight {
+            background: linear-gradient(120deg, rgba(52, 152, 219, 0.3) 0%, rgba(155, 89, 182, 0.3) 100%);
+            padding: 2px 4px;
+            border-radius: 3px;
+            animation: pulse 0.5s ease-in-out;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 0.75rem;
+            background: rgba(52, 152, 219, 0.1);
+            border-radius: 8px;
+        }
+
+        .stat-value {
+            display: block;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .theme-toggle {
+            background: none;
+            border: 2px solid var(--border);
+            color: var(--text);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .theme-toggle:hover {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+
+        .reading-stats {
+            background: linear-gradient(135deg, rgba(52, 152, 219, 0.1), rgba(155, 89, 182, 0.1));
+            border-radius: 10px;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+            max-width: 300px;
+            font-weight: 600;
+            border: 2px solid;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast.success {
+            background: var(--success);
+            color: white;
+            border-color: #219a52;
+        }
+
+        .toast.warning {
+            background: var(--warning);
+            color: white;
+            border-color: #d68910;
+        }
+
+        .toast.error {
+            background: var(--danger);
+            color: white;
+            border-color: #c0392b;
+        }
+
+        .toast.info {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent-hover);
+        }
+
+        .file-preview {
+            background: rgba(52, 152, 219, 0.05);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.75rem;
+            margin-top: 0.5rem;
+            font-size: 0.9rem;
+            color: var(--muted);
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .header {
+                text-align: center;
+            }
+            
+            .playback-controls {
+                justify-content: center;
+            }
+        }
+
+        /* Modal Styles */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal.show {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal-content {
+            background: var(--card);
+            border-radius: 15px;
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            transform: translateY(-20px);
+            transition: transform 0.3s ease;
+        }
+
+        .modal.show .modal-content {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .modal-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--text);
+            margin: 0;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--muted);
+            cursor: pointer;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .modal-close:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        .format-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+
+        .format-option {
+            position: relative;
+        }
+
+        .format-option input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            cursor: pointer;
+        }
+
+        .format-label {
+            display: block;
+            padding: 1rem;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: var(--card);
+        }
+
+        .format-option input[type="radio"]:checked + .format-label {
+            border-color: var(--accent);
+            background: linear-gradient(135deg, rgba(52, 152, 219, 0.1), rgba(155, 89, 182, 0.1));
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .format-label:hover {
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .format-icon {
+            font-size: 1.5rem;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        .format-name {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .format-desc {
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+
+        .quality-section {
+            margin: 1.5rem 0;
+            padding: 1rem;
+            background: rgba(52, 152, 219, 0.05);
+            border-radius: 10px;
+            border: 1px solid var(--border);
+        }
+
+        .quality-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .quality-option {
+            position: relative;
+        }
+
+        .quality-option input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            cursor: pointer;
+        }
+
+        .quality-label {
+            display: block;
+            padding: 0.75rem;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .quality-option input[type="radio"]:checked + .quality-label {
+            border-color: var(--success);
+            background: var(--success);
+            color: white;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            margin-top: 2rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .export-progress {
+            display: none;
+            margin-top: 1rem;
+            padding: 1rem;
+            background: rgba(52, 152, 219, 0.1);
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .export-progress.show {
+            display: block;
+        }
+
+        .progress-spinner {
+            border: 3px solid var(--border);
+            border-top: 3px solid var(--accent);
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 0.5rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>📖 Leitor de Texto Avançado</h1>
+            <div class="header-controls">
+                <button class="theme-toggle" id="themeToggle" title="Alternar tema">
+                    🌙
+                </button>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <div class="card text-area">
+                <div class="file-upload">
+                    <div class="file-input-wrapper">
+                        <input type="file" class="file-input" id="fileInput" accept=".txt,.pdf,.doc,.docx">
+                        📁 Carregar arquivo
+                    </div>
+                    <div id="filePreview" class="file-preview" style="display: none;"></div>
+                </div>
+                
+                <textarea 
+                    class="text-input" 
+                    id="textInput" 
+                    placeholder="Cole seu texto aqui ou carregue um arquivo...&#10;&#10;Suporte para:&#10;• Arquivos TXT, PDF, DOC, DOCX&#10;• URLs de páginas web&#10;• Texto direto"></textarea>
+                
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                
+                <div class="playback-controls">
+                    <button class="btn btn-primary" id="playBtn">
+                        ▶️ Reproduzir
+                    </button>
+                    <button class="btn btn-warning" id="pauseBtn">
+                        ⏸️ Pausar
+                    </button>
+                    <button class="btn btn-secondary" id="stopBtn">
+                        ⏹️ Parar
+                    </button>
+                    <button class="btn btn-outline" id="testBtn">
+                        🔊 Testar Voz
+                    </button>
+                </div>
+
+                <div class="reading-stats">
+                    <div class="stats">
+                        <div class="stat-item">
+                            <span class="stat-value" id="wordCount">0</span>
+                            <span class="stat-label">Palavras</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-value" id="readingTime">0m</span>
+                            <span class="stat-label">Tempo estimado</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-value" id="currentPosition">0%</span>
+                            <span class="stat-label">Progresso</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-value" id="charactersCount">0</span>
+                            <span class="stat-label">Caracteres</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="controls-panel">
+                <div class="control-group">
+                    <h3>🎤 Configurações de Voz</h3>
+                    <div class="control-row">
+                        <label>Voz:</label>
+                        <select class="select" id="voiceSelect">
+                            <option>Carregando vozes...</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <h3>⚡ Velocidade & Volume</h3>
+                    <div class="control-row">
+                        <label>Velocidade:</label>
+                        <input type="range" class="slider" id="speedSlider" min="0.3" max="3" step="0.1" value="1">
+                        <span class="value-display" id="speedValue">1.0x</span>
+                    </div>
+                    <div class="control-row">
+                        <label>Volume:</label>
+                        <input type="range" class="slider" id="volumeSlider" min="0" max="1" step="0.1" value="0.8">
+                        <span class="value-display" id="volumeValue">80%</span>
+                    </div>
+                    <div class="control-row">
+                        <label>Tom:</label>
+                        <input type="range" class="slider" id="pitchSlider" min="0.5" max="2" step="0.1" value="1">
+                        <span class="value-display" id="pitchValue">1.0</span>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <h3>📝 Formatação</h3>
+                    <div class="control-row">
+                        <label>
+                            <input type="checkbox" id="highlightWords" checked>
+                            Destacar palavra atual
+                        </label>
+                    </div>
+                    <div class="control-row">
+                        <label>
+                            <input type="checkbox" id="pauseOnPunctuation">
+                            Pausar em pontuação
+                        </label>
+                    </div>
+                    <div class="control-row">
+                        <label>
+                            <input type="checkbox" id="autoScroll" checked>
+                            Scroll automático
+                        </label>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <h3>💾 Ações</h3>
+                    <button class="btn btn-success" id="savePreferencesBtn" style="width: 100%; margin-bottom: 0.5rem;">
+                        💾 Salvar Preferências
+                    </button>
+                    <button class="btn btn-outline" id="clearTextBtn" style="width: 100%; margin-bottom: 0.5rem;">
+                        🗑️ Limpar Texto
+                    </button>
+                    <button class="btn btn-outline" id="exportAudioBtn" style="width: 100%;">
+                        🎵 Exportar Áudio
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <!-- Modal de Exportação de Áudio -->
+    <div id="exportModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">🎵 Exportar Áudio</h3>
+                <button class="modal-close" id="closeExportModal">&times;</button>
+            </div>
+
+            <div class="modal-body">
+                <p>Escolha o formato de áudio para exportação:</p>
+                
+                <div class="format-grid">
+                    <div class="format-option">
+                        <input type="radio" id="formatMp3" name="audioFormat" value="mp3" checked>
+                        <label for="formatMp3" class="format-label">
+                            <span class="format-icon">🎵</span>
+                            <div class="format-name">MP3</div>
+                            <div class="format-desc">Compatível universalmente</div>
+                        </label>
+                    </div>
+                    
+                    <div class="format-option">
+                        <input type="radio" id="formatWav" name="audioFormat" value="wav">
+                        <label for="formatWav" class="format-label">
+                            <span class="format-icon">🔊</span>
+                            <div class="format-name">WAV</div>
+                            <div class="format-desc">Alta qualidade</div>
+                        </label>
+                    </div>
+                    
+                    <div class="format-option">
+                        <input type="radio" id="formatOgg" name="audioFormat" value="ogg">
+                        <label for="formatOgg" class="format-label">
+                            <span class="format-icon">🎧</span>
+                            <div class="format-name">OGG</div>
+                            <div class="format-desc">Open Source</div>
+                        </label>
+                    </div>
+                    
+                    <div class="format-option">
+                        <input type="radio" id="formatWebm" name="audioFormat" value="webm">
+                        <label for="formatWebm" class="format-label">
+                            <span class="format-icon">🌐</span>
+                            <div class="format-name">WebM</div>
+                            <div class="format-desc">Web otimizado</div>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="quality-section">
+                    <h4>Qualidade do Áudio</h4>
+                    <div class="quality-grid">
+                        <div class="quality-option">
+                            <input type="radio" id="qualityLow" name="audioQuality" value="low">
+                            <label for="qualityLow" class="quality-label">Baixa<br><small>64 kbps</small></label>
+                        </div>
+                        <div class="quality-option">
+                            <input type="radio" id="qualityMedium" name="audioQuality" value="medium" checked>
+                            <label for="qualityMedium" class="quality-label">Média<br><small>128 kbps</small></label>
+                        </div>
+                        <div class="quality-option">
+                            <input type="radio" id="qualityHigh" name="audioQuality" value="high">
+                            <label for="qualityHigh" class="quality-label">Alta<br><small>256 kbps</small></label>
+                        </div>
+                        <div class="quality-option">
+                            <input type="radio" id="qualityMax" name="audioQuality" value="max">
+                            <label for="qualityMax" class="quality-label">Máxima<br><small>320 kbps</small></label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="control-row">
+                    <label>
+                        <input type="checkbox" id="saveAsDefault" checked>
+                        Salvar configurações como padrão
+                    </label>
+                </div>
+
+                <div class="control-row">
+                    <label for="exportFilename">Nome do arquivo:</label>
+                    <input type="text" id="exportFilename" class="select" placeholder="audio_exportado" style="margin-top: 0.5rem;">
+                </div>
+
+                <div id="exportProgress" class="export-progress">
+                    <div class="progress-spinner"></div>
+                    <div>Processando áudio...</div>
+                    <small>Isso pode levar alguns segundos dependendo do tamanho do texto</small>
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn btn-secondary" id="cancelExport">Cancelar</button>
+                <button class="btn btn-success" id="startExport">🎵 Exportar Áudio</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Estado global
+        let currentUtterance = null;
+        let isPlaying = false;
+        let isPaused = false;
+        let currentWordIndex = 0;
+        let words = [];
+        let voices = [];
+
+        // Elementos DOM
+        const elements = {
+            textInput: document.getElementById('textInput'),
+            fileInput: document.getElementById('fileInput'),
+            filePreview: document.getElementById('filePreview'),
+            playBtn: document.getElementById('playBtn'),
+            pauseBtn: document.getElementById('pauseBtn'),
+            stopBtn: document.getElementById('stopBtn'),
+            testBtn: document.getElementById('testBtn'),
+            voiceSelect: document.getElementById('voiceSelect'),
+            speedSlider: document.getElementById('speedSlider'),
+            volumeSlider: document.getElementById('volumeSlider'),
+            pitchSlider: document.getElementById('pitchSlider'),
+            speedValue: document.getElementById('speedValue'),
+            volumeValue: document.getElementById('volumeValue'),
+            pitchValue: document.getElementById('pitchValue'),
+            progressFill: document.getElementById('progressFill'),
+            wordCount: document.getElementById('wordCount'),
+            readingTime: document.getElementById('readingTime'),
+            currentPosition: document.getElementById('currentPosition'),
+            charactersCount: document.getElementById('charactersCount'),
+            highlightWords: document.getElementById('highlightWords'),
+            pauseOnPunctuation: document.getElementById('pauseOnPunctuation'),
+            autoScroll: document.getElementById('autoScroll'),
+            themeToggle: document.getElementById('themeToggle'),
+            toast: document.getElementById('toast'),
+            savePreferencesBtn: document.getElementById('savePreferencesBtn'),
+            clearTextBtn: document.getElementById('clearTextBtn'),
+            exportAudioBtn: document.getElementById('exportAudioBtn'),
+            // Modal elements
+            exportModal: document.getElementById('exportModal'),
+            closeExportModal: document.getElementById('closeExportModal'),
+            cancelExport: document.getElementById('cancelExport'),
+            startExport: document.getElementById('startExport'),
+            exportFilename: document.getElementById('exportFilename'),
+            saveAsDefault: document.getElementById('saveAsDefault'),
+            exportProgress: document.getElementById('exportProgress')
+        };
+
+        // Utilitários
+        function showToast(message, type = 'info') {
+            elements.toast.textContent = message;
+            elements.toast.className = `toast show ${type}`;
+            setTimeout(() => {
+                elements.toast.classList.remove('show');
+            }, 3000);
+        }
+
+        function updateStats() {
+            const text = elements.textInput.value;
+            const wordCount = text.trim() ? text.trim().split(/\s+/).length : 0;
+            const charCount = text.length;
+            const readingTime = Math.ceil(wordCount / 200); // 200 palavras por minuto
+            
+            elements.wordCount.textContent = wordCount.toLocaleString();
+            elements.charactersCount.textContent = charCount.toLocaleString();
+            elements.readingTime.textContent = `${readingTime}m`;
+        }
+
+        function loadVoices() {
+            voices = speechSynthesis.getVoices();
+            elements.voiceSelect.innerHTML = '';
+            
+            // Priorizar vozes em português
+            const ptVoices = voices.filter(voice => voice.lang.includes('pt'));
+            const otherVoices = voices.filter(voice => !voice.lang.includes('pt'));
+            
+            [...ptVoices, ...otherVoices].forEach(voice => {
+                const option = document.createElement('option');
+                option.value = voice.name;
+                option.textContent = `${voice.name} (${voice.lang})`;
+                elements.voiceSelect.appendChild(option);
+            });
+        }
+
+        function getSelectedVoice() {
+            const selectedName = elements.voiceSelect.value;
+            return voices.find(voice => voice.name === selectedName) || voices[0];
+        }
+
+        function preprocessText(text) {
+            // Melhorar a leitura do texto
+            return text
+                .replace(/([.!?])\s+/g, '$1\n\n') // Pausas em pontuação
+                .replace(/(\w)([A-Z])/g, '$1. $2') // Separar palavras grudadas
+                .replace(/\b(URL|HTTP|HTTPS|WWW)\b/gi, 'link') // Substituir termos técnicos
+                .replace(/\b\d{4,}\b/g, match => match.split('').join(' ')) // Números grandes
+                .trim();
+        }
+
+        function highlightCurrentWord(wordIndex) {
+            if (!elements.highlightWords.checked) return;
+            
+            const text = elements.textInput.value;
+            words = text.trim().split(/\s+/);
+            
+            if (wordIndex >= 0 && wordIndex < words.length) {
+                const beforeWords = words.slice(0, wordIndex).join(' ');
+                const currentWord = words[wordIndex];
+                const afterWords = words.slice(wordIndex + 1).join(' ');
+                
+                const highlightedText = beforeWords + 
+                    (beforeWords ? ' ' : '') + 
+                    '<span class="word-highlight">' + currentWord + '</span>' + 
+                    (afterWords ? ' ' + afterWords : '');
+                
+                // Criar elemento temporário para exibir highlight
+                if (!document.getElementById('highlightOverlay')) {
+                    const overlay = document.createElement('div');
+                    overlay.id = 'highlightOverlay';
+                    overlay.style.cssText = `
+                        position: absolute;
+                        top: 0;
+                        left: 0;
+                        right: 0;
+                        bottom: 0;
+                        pointer-events: none;
+                        padding: 1rem;
+                        background: transparent;
+                        color: transparent;
+                        font-size: 1rem;
+                        line-height: 1.6;
+                        font-family: inherit;
+                        white-space: pre-wrap;
+                        overflow: hidden;
+                    `;
+                    elements.textInput.parentElement.style.position = 'relative';
+                    elements.textInput.parentElement.appendChild(overlay);
+                }
+                
+                document.getElementById('highlightOverlay').innerHTML = highlightedText;
+            }
+        }
+
+        function updateProgress() {
+            if (words.length > 0) {
+                const progress = (currentWordIndex / words.length) * 100;
+                elements.progressFill.style.width = `${progress}%`;
+                elements.currentPosition.textContent = `${Math.round(progress)}%`;
+            }
+        }
+
+        function speak(text) {
+            if (!text.trim()) {
+                showToast('Nenhum texto para ler', 'warning');
+                return;
+            }
+
+            stop(); // Para qualquer reprodução anterior
+            
+            const processedText = preprocessText(text);
+            words = processedText.trim().split(/\s+/);
+            currentWordIndex = 0;
+            
+            currentUtterance = new SpeechSynthesisUtterance(processedText);
+            
+            // Configurações de voz
+            const voice = getSelectedVoice();
+            if (voice) currentUtterance.voice = voice;
+            
+            currentUtterance.rate = parseFloat(elements.speedSlider.value);
+            currentUtterance.volume = parseFloat(elements.volumeSlider.value);
+            currentUtterance.pitch = parseFloat(elements.pitchSlider.value);
+            
+            // Eventos
+            currentUtterance.onstart = () => {
+                isPlaying = true;
+                isPaused = false;
+                elements.playBtn.innerHTML = '⏸️ Pausar';
+                showToast('Iniciando leitura...', 'success');
+            };
+            
+            currentUtterance.onend = () => {
+                isPlaying = false;
+                isPaused = false;
+                currentWordIndex = 0;
+                elements.playBtn.innerHTML = '▶️ Reproduzir';
+                elements.progressFill.style.width = '100%';
+                elements.currentPosition.textContent = '100%';
+                showToast('Leitura concluída!', 'success');
+                
+                // Remover highlight
+                const overlay = document.getElementById('highlightOverlay');
+                if (overlay) overlay.remove();
+            };
+            
+            currentUtterance.onerror = (event) => {
+                showToast(`Erro na síntese de voz: ${event.error}`, 'error');
+                stop();
+            };
+            
+            // Simular progresso (aproximado)
+            const totalDuration = (processedText.length / 10) * (2 - currentUtterance.rate); // Estimativa
+            const updateInterval = totalDuration / words.length;
+            
+            const progressTimer = setInterval(() => {
+                if (!isPlaying) {
+                    clearInterval(progressTimer);
+                    return;
+                }
+                
+                currentWordIndex++;
+                updateProgress();
+                highlightCurrentWord(currentWordIndex);
+                
+                if (currentWordIndex >= words.length) {
+                    clearInterval(progressTimer);
+                }
+            }, updateInterval * 1000);
+            
+            speechSynthesis.speak(currentUtterance);
+        }
+
+        function pause() {
+            if (isPlaying && !isPaused) {
+                speechSynthesis.pause();
+                isPaused = true;
+                elements.playBtn.innerHTML = '▶️ Continuar';
+                showToast('Leitura pausada', 'info');
+            } else if (isPaused) {
+                speechSynthesis.resume();
+                isPaused = false;
+                elements.playBtn.innerHTML = '⏸️ Pausar';
+                showToast('Leitura retomada', 'info');
+            }
+        }
+
+        function stop() {
+            speechSynthesis.cancel();
+            isPlaying = false;
+            isPaused = false;
+            currentWordIndex = 0;
+            elements.playBtn.innerHTML = '▶️ Reproduzir';
+            elements.progressFill.style.width = '0%';
+            elements.currentPosition.textContent = '0%';
+            
+            // Remover highlight
+            const overlay = document.getElementById('highlightOverlay');
+            if (overlay) overlay.remove();
+        }
+
+        function testVoice() {
+            const testText = "Olá! Esta é uma demonstração da voz selecionada. A velocidade está configurada para " + 
+                           elements.speedSlider.value + "x e o volume em " + 
+                           Math.round(elements.volumeSlider.value * 100) + "%.";
+            
+            const testUtterance = new SpeechSynthesisUtterance(testText);
+            const voice = getSelectedVoice();
+            if (voice) testUtterance.voice = voice;
+            
+            testUtterance.rate = parseFloat(elements.speedSlider.value);
+            testUtterance.volume = parseFloat(elements.volumeSlider.value);
+            testUtterance.pitch = parseFloat(elements.pitchSlider.value);
+            
+            speechSynthesis.speak(testUtterance);
+        }
+
+        function handleFileUpload(file) {
+            const fileType = file.type;
+            const fileName = file.name;
+            
+            elements.filePreview.style.display = 'block';
+            elements.filePreview.textContent = `Carregando: ${fileName}...`;
+            
+            if (fileType === 'text/plain') {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    elements.textInput.value = e.target.result;
+                    elements.textInput.classList.add('has-content');
+                    updateStats();
+                    elements.filePreview.textContent = `✅ Arquivo carregado: ${fileName}`;
+                    showToast('Arquivo de texto carregado com sucesso!', 'success');
+                };
+                reader.readAsText(file);
+            } else if (fileType === 'application/pdf') {
+                elements.filePreview.textContent = '⚠️ Suporte para PDF será adicionado em breve';
+                showToast('Formato PDF não suportado ainda', 'warning');
+            } else if (fileType.includes('document') || fileName.endsWith('.doc') || fileName.endsWith('.docx')) {
+                elements.filePreview.textContent = '⚠️ Suporte para documentos Word será adicionado em breve';
+                showToast('Formato DOC/DOCX não suportado ainda', 'warning');
+            } else {
+                elements.filePreview.textContent = '❌ Formato de arquivo não suportado';
+                showToast('Formato de arquivo não suportado', 'error');
+            }
+        }
+
+        function savePreferences() {
+            const preferences = {
+                voice: elements.voiceSelect.value,
+                speed: elements.speedSlider.value,
+                volume: elements.volumeSlider.value,
+                pitch: elements.pitchSlider.value,
+                highlightWords: elements.highlightWords.checked,
+                pauseOnPunctuation: elements.pauseOnPunctuation.checked,
+                autoScroll: elements.autoScroll.checked,
+                theme: document.body.getAttribute('data-theme') || 'light'
+            };
+            
+            localStorage.setItem('textReaderPreferences', JSON.stringify(preferences));
+            showToast('Preferências salvas!', 'success');
+        }
+
+        function loadPreferences() {
+            const saved = localStorage.getItem('textReaderPreferences');
+            if (!saved) return;
+            
+            try {
+                const preferences = JSON.parse(saved);
+                
+                if (preferences.voice) elements.voiceSelect.value = preferences.voice;
+                if (preferences.speed) {
+                    elements.speedSlider.value = preferences.speed;
+                    elements.speedValue.textContent = parseFloat(preferences.speed).toFixed(1) + 'x';
+                }
+                if (preferences.volume) {
+                    elements.volumeSlider.value = preferences.volume;
+                    elements.volumeValue.textContent = Math.round(preferences.volume * 100) + '%';
+                }
+                if (preferences.pitch) {
+                    elements.pitchSlider.value = preferences.pitch;
+                    elements.pitchValue.textContent = parseFloat(preferences.pitch).toFixed(1);
+                }
+                if (preferences.highlightWords !== undefined) elements.highlightWords.checked = preferences.highlightWords;
+                if (preferences.pauseOnPunctuation !== undefined) elements.pauseOnPunctuation.checked = preferences.pauseOnPunctuation;
+                if (preferences.autoScroll !== undefined) elements.autoScroll.checked = preferences.autoScroll;
+                if (preferences.theme) {
+                    document.body.setAttribute('data-theme', preferences.theme);
+                    elements.themeToggle.textContent = preferences.theme === 'dark' ? '☀️' : '🌙';
+                }
+            } catch (e) {
+                console.error('Erro ao carregar preferências:', e);
+            }
+        }
+
+        function clearText() {
+            if (elements.textInput.value.trim() && !confirm('Tem certeza que deseja limpar todo o texto?')) {
+                return;
+            }
+            
+            elements.textInput.value = '';
+            elements.textInput.classList.remove('has-content');
+            elements.filePreview.style.display = 'none';
+            updateStats();
+            stop();
+            showToast('Texto limpo!', 'info');
+        }
+
+        function exportAudio() {
+            // Abrir o modal de exportação
+            elements.exportModal.classList.add('show');
+            
+            // Definir nome padrão baseado na data
+            const now = new Date();
+            const dateStr = now.toISOString().slice(0, 16).replace(/[:-]/g, '').replace('T', '_');
+            elements.exportFilename.value = `audio_texto_${dateStr}`;
+            
+            // Carregar configurações salvas
+            loadExportPreferences();
+        }
+
+        function loadExportPreferences() {
+            const saved = localStorage.getItem('audioExportPreferences');
+            if (!saved) return;
+            
+            try {
+                const prefs = JSON.parse(saved);
+                if (prefs.format) {
+                    const formatRadio = document.querySelector(`input[name="audioFormat"][value="${prefs.format}"]`);
+                    if (formatRadio) formatRadio.checked = true;
+                }
+                if (prefs.quality) {
+                    const qualityRadio = document.querySelector(`input[name="audioQuality"][value="${prefs.quality}"]`);
+                    if (qualityRadio) qualityRadio.checked = true;
+                }
+            } catch (e) {
+                console.error('Erro ao carregar preferências de exportação:', e);
+            }
+        }
+
+        function saveExportPreferences() {
+            const format = document.querySelector('input[name="audioFormat"]:checked')?.value || 'mp3';
+            const quality = document.querySelector('input[name="audioQuality"]:checked')?.value || 'medium';
+            
+            const preferences = { format, quality };
+            localStorage.setItem('audioExportPreferences', JSON.stringify(preferences));
+        }
+
+        async function processAudioExport() {
+            const text = elements.textInput.value.trim();
+            if (!text) {
+                showToast('Nenhum texto para converter em áudio', 'warning');
+                return;
+            }
+
+            const format = document.querySelector('input[name="audioFormat"]:checked')?.value || 'mp3';
+            const quality = document.querySelector('input[name="audioQuality"]:checked')?.value || 'medium';
+            const filename = elements.exportFilename.value.trim() || 'audio_exportado';
+            const saveDefault = elements.saveAsDefault.checked;
+
+            // Salvar preferências se solicitado
+            if (saveDefault) {
+                saveExportPreferences();
+            }
+
+            // Mostrar progresso
+            elements.exportProgress.classList.add('show');
+            elements.startExport.disabled = true;
+
+            try {
+                // Tentar usar MediaRecorder para capturar áudio da síntese de voz
+                const audioBlob = await captureVoiceSynthesis(text, format);
+                
+                if (audioBlob) {
+                    downloadFile(audioBlob, `${filename}.${format}`, getMimeType(format));
+                    showToast(`Áudio exportado como ${filename}.${format}`, 'success');
+                } else {
+                    // Fallback: mostrar instruções alternativas
+                    showExportAlternatives();
+                }
+
+            } catch (error) {
+                console.error('Erro ao exportar áudio:', error);
+                showExportAlternatives();
+            } finally {
+                elements.exportProgress.classList.remove('show');
+                elements.startExport.disabled = false;
+            }
+        }
+
+        async function captureVoiceSynthesis(text, format) {
+            try {
+                // Verificar se MediaRecorder está disponível
+                if (!window.MediaRecorder) {
+                    throw new Error('MediaRecorder não suportado');
+                }
+
+                // Solicitar acesso ao áudio do sistema (isso pode falhar por restrições do navegador)
+                const stream = await navigator.mediaDevices.getDisplayMedia({
+                    audio: {
+                        echoCancellation: false,
+                        noiseSuppression: false,
+                        sampleRate: 44100
+                    }
+                });
+
+                const mediaRecorder = new MediaRecorder(stream, {
+                    mimeType: `audio/webm`
+                });
+
+                const chunks = [];
+                
+                mediaRecorder.ondataavailable = (event) => {
+                    if (event.data.size > 0) {
+                        chunks.push(event.data);
+                    }
+                };
+
+                return new Promise((resolve, reject) => {
+                    mediaRecorder.onstop = () => {
+                        const blob = new Blob(chunks, { type: 'audio/webm' });
+                        resolve(blob);
+                        stream.getTracks().forEach(track => track.stop());
+                    };
+
+                    mediaRecorder.onerror = reject;
+
+                    // Iniciar gravação
+                    mediaRecorder.start();
+
+                    // Reproduzir o texto
+                    const utterance = new SpeechSynthesisUtterance(preprocessText(text));
+                    const voice = getSelectedVoice();
+                    if (voice) utterance.voice = voice;
+                    
+                    utterance.rate = parseFloat(elements.speedSlider.value);
+                    utterance.volume = parseFloat(elements.volumeSlider.value);
+                    utterance.pitch = parseFloat(elements.pitchSlider.value);
+
+                    utterance.onend = () => {
+                        setTimeout(() => {
+                            mediaRecorder.stop();
+                        }, 500); // Aguardar um pouco após o fim da fala
+                    };
+
+                    speechSynthesis.speak(utterance);
+                });
+
+            } catch (error) {
+                console.error('Erro na captura de áudio:', error);
+                return null;
+            }
+        }
+
+        function showExportAlternatives() {
+            elements.exportModal.classList.remove('show');
+            
+            // Criar modal alternativo com instruções
+            const alternativeModal = document.createElement('div');
+            alternativeModal.className = 'modal show';
+            alternativeModal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3 class="modal-title">🎵 Opções de Exportação</h3>
+                        <button class="modal-close" onclick="this.parentElement.parentElement.parentElement.remove()">&times;</button>
+                    </div>
+                    <div class="modal-body">
+                        <p><strong>A exportação direta pelo navegador tem limitações técnicas.</strong></p>
+                        <p>Aqui estão algumas alternativas:</p>
+                        
+                        <div style="margin: 1.5rem 0;">
+                            <h4>📱 Opção 1: Gravação Manual</h4>
+                            <p>1. Reproduza o texto usando o botão "Reproduzir"</p>
+                            <p>2. Use um software de gravação de áudio do seu sistema</p>
+                            <p>3. Grave o áudio que sair dos alto-falantes</p>
+                        </div>
+
+                        <div style="margin: 1.5rem 0;">
+                            <h4>🌐 Opção 2: Serviços Online</h4>
+                            <p>Copie o texto e use serviços como:</p>
+                            <ul style="margin-left: 1rem;">
+                                <li><strong>TTSMaker</strong> - ttsmaker.com</li>
+                                <li><strong>Natural Reader</strong> - naturalreaders.com</li>
+                                <li><strong>Google Cloud Text-to-Speech</strong></li>
+                                <li><strong>Amazon Polly</strong></li>
+                            </ul>
+                        </div>
+
+                        <div style="margin: 1.5rem 0;">
+                            <h4>🔧 Opção 3: Aplicativos Desktop</h4>
+                            <p>Instale aplicativos específicos:</p>
+                            <ul style="margin-left: 1rem;">
+                                <li><strong>Balabolka</strong> (Windows)</li>
+                                <li><strong>eSpeak</strong> (Linux/Windows)</li>
+                                <li><strong>Say</strong> (macOS - terminal)</li>
+                            </ul>
+                        </div>
+
+                        <div style="background: rgba(52, 152, 219, 0.1); padding: 1rem; border-radius: 8px; margin-top: 1rem;">
+                            <h4>💡 Dica Técnica</h4>
+                            <p>A limitação ocorre porque navegadores não permitem que páginas web capturem diretamente o áudio da síntese de voz por questões de segurança e privacidade.</p>
+                        </div>
+                    </div>
+                    <div class="modal-actions">
+                        <button class="btn btn-primary" onclick="this.parentElement.parentElement.parentElement.remove()">Entendi</button>
+                        <button class="btn btn-success" onclick="window.open('https://ttsmaker.com', '_blank')">Abrir TTSMaker</button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(alternativeModal);
+            
+            // Auto-remover após 30 segundos
+            setTimeout(() => {
+                if (alternativeModal.parentElement) {
+                    alternativeModal.remove();
+                }
+            }, 30000);
+        }
+
+        function getMimeType(format) {
+            const mimeTypes = {
+                mp3: 'audio/mpeg',
+                wav: 'audio/wav',
+                ogg: 'audio/ogg',
+                webm: 'audio/webm'
+            };
+            return mimeTypes[format] || 'audio/webm';
+        }
+
+        function downloadFile(blob, filename, mimeType) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.style.display = 'none';
+            document.body.appendChild(a);
+            a.click();
+            
+            setTimeout(() => {
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }, 100);
+        }
+
+        // Event Listeners
+        elements.textInput.addEventListener('input', () => {
+            updateStats();
+            elements.textInput.classList.toggle('has-content', elements.textInput.value.trim().length > 0);
+        });
+
+        elements.fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                handleFileUpload(file);
+            }
+        });
+
+        elements.playBtn.addEventListener('click', () => {
+            if (!isPlaying) {
+                speak(elements.textInput.value);
+            } else {
+                pause();
+            }
+        });
+
+        elements.pauseBtn.addEventListener('click', pause);
+        elements.stopBtn.addEventListener('click', stop);
+        elements.testBtn.addEventListener('click', testVoice);
+
+        // Controles de velocidade, volume e pitch
+        elements.speedSlider.addEventListener('input', (e) => {
+            elements.speedValue.textContent = parseFloat(e.target.value).toFixed(1) + 'x';
+        });
+
+        elements.volumeSlider.addEventListener('input', (e) => {
+            elements.volumeValue.textContent = Math.round(e.target.value * 100) + '%';
+        });
+
+        elements.pitchSlider.addEventListener('input', (e) => {
+            elements.pitchValue.textContent = parseFloat(e.target.value).toFixed(1);
+        });
+
+        // Botões de ação
+        elements.savePreferencesBtn.addEventListener('click', savePreferences);
+        elements.clearTextBtn.addEventListener('click', clearText);
+        elements.exportAudioBtn.addEventListener('click', exportAudio);
+
+        // Modal de exportação
+        elements.closeExportModal.addEventListener('click', () => {
+            elements.exportModal.classList.remove('show');
+        });
+
+        elements.cancelExport.addEventListener('click', () => {
+            elements.exportModal.classList.remove('show');
+        });
+
+        elements.startExport.addEventListener('click', processAudioExport);
+
+        // Fechar modal clicando fora
+        elements.exportModal.addEventListener('click', (e) => {
+            if (e.target === elements.exportModal) {
+                elements.exportModal.classList.remove('show');
+            }
+        });
+
+        // Toggle de tema
+        elements.themeToggle.addEventListener('click', () => {
+            const currentTheme = document.body.getAttribute('data-theme') || 'light';
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            
+            document.body.setAttribute('data-theme', newTheme);
+            elements.themeToggle.textContent = newTheme === 'dark' ? '☀️' : '🌙';
+        });
+
+        // Atalhos de teclado
+        document.addEventListener('keydown', (e) => {
+            // Ctrl/Cmd + Enter para reproduzir/pausar
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                e.preventDefault();
+                elements.playBtn.click();
+            }
+            
+            // Ctrl/Cmd + . para parar
+            if ((e.ctrlKey || e.metaKey) && e.key === '.') {
+                e.preventDefault();
+                elements.stopBtn.click();
+            }
+            
+            // Ctrl/Cmd + T para testar voz
+            if ((e.ctrlKey || e.metaKey) && e.key === 't') {
+                e.preventDefault();
+                elements.testBtn.click();
+            }
+            
+            // Escape para parar
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                stop();
+            }
+        });
+
+        // Arrastar e soltar arquivos
+        elements.textInput.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            elements.textInput.style.borderColor = 'var(--accent)';
+            elements.textInput.style.borderStyle = 'solid';
+        });
+
+        elements.textInput.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            elements.textInput.style.borderColor = 'var(--border)';
+            elements.textInput.style.borderStyle = 'dashed';
+        });
+
+        elements.textInput.addEventListener('drop', (e) => {
+            e.preventDefault();
+            elements.textInput.style.borderColor = 'var(--border)';
+            elements.textInput.style.borderStyle = 'dashed';
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFileUpload(files[0]);
+            }
+        });
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', () => {
+            // Carregar vozes quando estiverem disponíveis
+            if (speechSynthesis.onvoiceschanged !== undefined) {
+                speechSynthesis.onvoiceschanged = loadVoices;
+            }
+            loadVoices(); // Tentar carregar imediatamente também
+            
+            // Carregar preferências salvas
+            setTimeout(loadPreferences, 100);
+            
+            // Atualizar estatísticas iniciais
+            updateStats();
+            
+            showToast('Leitor de texto carregado! Use Ctrl+Enter para reproduzir.', 'success');
+        });
+
+        // Verificar se há texto na URL (para integração futura)
+        const urlParams = new URLSearchParams(window.location.search);
+        const textParam = urlParams.get('text');
+        if (textParam) {
+            elements.textInput.value = decodeURIComponent(textParam);
+            elements.textInput.classList.add('has-content');
+            updateStats();
+        }
+    </script>
+</body>
+</html> 
